@@ -1,9 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.FragmentsWithRecyclerView" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.FragmentsWithRecyclerView" parent="Theme.Material3.DayNight">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
     <style name="Theme.FragmentsWithRecyclerView" parent="Base.Theme.FragmentsWithRecyclerView" />
+
+    <style name="MyTextStyle">
+        <item name="android:textSize">30sp</item>
+    </style>
 </resources>

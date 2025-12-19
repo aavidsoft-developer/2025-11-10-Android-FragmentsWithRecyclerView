@@ -2,12 +2,14 @@ package com.aavidsoft.fragmentswithrecyclerview
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.aavidsoft.fragmentswithrecyclerview.databinding.ContactsFragmentBinding
-
 
 class ContactsFragment : Fragment() {
 
@@ -23,7 +25,49 @@ class ContactsFragment : Fragment() {
         binding = ContactsFragmentBinding.inflate(inflater)
         initData()
         init()
+
+        setHasOptionsMenu(true)
         return binding.root
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        super.onCreateOptionsMenu(menu, inflater)
+        val menuItem = menu.add(0, 1, 0, "Add")
+        menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+
+        if (item.itemId == 1) {
+
+            val addContactFragment = AddContactFragment()
+            addContactFragment.onContactAddedListener = MyOnContactAddedListener()
+
+            parentFragmentManager.beginTransaction()
+                .add(R.id.mainContainer, addContactFragment, null)
+                .addToBackStack(null)
+                .commit()
+
+        }
+
+        return super.onOptionsItemSelected(item)
+    }
+
+    private inner class MyOnContactAddedListener : AddContactFragment.OnContactAddedListener {
+        override fun onContactAdded(contact: Contact, addContactFragment: AddContactFragment) {
+            contacts.add(0, contact)
+            //contactsAdapter.notifyDataSetChanged()
+            contactsAdapter.notifyItemInserted(0)
+
+
+            //parentFragmentManager.popBackStack()
+
+            parentFragmentManager.beginTransaction()
+                .remove(addContactFragment)
+                .commit()
+
+            parentFragmentManager.popBackStack()
+        }
     }
 
     private fun initData() {
@@ -52,7 +96,8 @@ class ContactsFragment : Fragment() {
     }
 
     private fun init() {
-        binding.recyclerContacts.layoutManager = LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
+        binding.recyclerContacts.layoutManager =
+            LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
         contactsAdapter = ContactsAdapter(contacts)
         binding.recyclerContacts.adapter = contactsAdapter
 
@@ -67,19 +112,20 @@ class ContactsFragment : Fragment() {
             contactsAdapter: ContactsAdapter
         ) {
 
-            contacts.removeAt(position)
-            contactsAdapter.notifyItemRemoved(position)
+//            contacts.removeAt(position)
+//            contactsAdapter.notifyItemRemoved(position)
 
 
-            /*val contactDetailsFragment = ContactDetailsFragment()
+            val contactDetailsFragment = ContactDetailsFragment()
             val inputBundle = Bundle()
             inputBundle.putSerializable("contact", contacts[position])
             contactDetailsFragment.arguments = inputBundle
 
             val fragmentTransaction = parentFragmentManager.beginTransaction()
+            //fragmentTransaction.add(contactDetailsFragment, null)
             fragmentTransaction.add(R.id.mainContainer, contactDetailsFragment, null)
             fragmentTransaction.addToBackStack(null)
-            fragmentTransaction.commit()*/
+            fragmentTransaction.commit()
         }
     }
 }
